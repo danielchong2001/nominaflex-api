@@ -8,7 +8,7 @@ from sqlalchemy.exc import OperationalError
 from . import models  # noqa: F401  (registra las tablas)
 from .database import Base, SessionLocal, engine
 from .models import DEFAULT_PARAMETERS, Parameter
-from .routers import attendance, auth, employees
+from .routers import attendance, auth, employees, payroll, vacations
 
 log = logging.getLogger("nominaflex.api")
 
@@ -39,7 +39,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="NominaFlex API", version="1.0.0", lifespan=lifespan)
 
-for module in (auth, employees, attendance):
+for module in (auth, employees, attendance, vacations, payroll):
     app.include_router(module.router)
 
 

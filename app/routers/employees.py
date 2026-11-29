@@ -15,7 +15,7 @@ router = APIRouter(prefix="/employees", tags=["employees"])
 def create_employee(
     data: EmployeeIn, db: Session = Depends(get_db), _=Depends(require_level("operador"))
 ):
-    """CU-05. Cédula única (RNF2)."""
+    """CU-04. Cédula única (RNF2)."""
     if db.scalar(select(Employee).where(Employee.cedula == data.cedula)):
         raise HTTPException(status.HTTP_409_CONFLICT, "Ya existe un empleado con esa cédula")
     employee = Employee(**data.model_dump())
@@ -35,7 +35,7 @@ def list_employees(
     db: Session = Depends(get_db),
     _=Depends(require_level("operador")),
 ):
-    """CU-07."""
+    """CU-06."""
     stmt = select(Employee).order_by(Employee.last_name, Employee.first_name)
     if q:
         like = f"%{q.strip()}%"
@@ -62,7 +62,7 @@ def update_employee(
     db: Session = Depends(get_db),
     _=Depends(require_level("administrador")),
 ):
-    """CU-06. Los empleados no se borran: se desactivan con is_active."""
+    """CU-05. Los empleados no se borran: se desactivan con is_active."""
     employee = db.get(Employee, employee_id)
     if not employee:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Empleado no encontrado")

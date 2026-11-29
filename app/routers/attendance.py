@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from .. import business
 from ..database import get_db
 from ..models import Attendance, Employee, utcnow
 from ..schemas import AttendanceIn, AttendanceOut
@@ -19,6 +20,7 @@ def _out(row: Attendance) -> AttendanceOut:
         employee_name=f"{row.employee.first_name} {row.employee.last_name}",
         check_in=row.check_in,
         check_out=row.check_out,
+        hours_worked=business.hours_worked(row.check_in, row.check_out),
     )
 
 
@@ -45,7 +47,7 @@ def check_in(
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(require_level("operador")),
 ):
-    """CU-08 (entrada). La hora la fija el reloj de la API (RNF3)."""
+    """CU-07 (entrada). La hora la fija el reloj de la API (RNF3)."""
     _active_employee(db, data.employee_id)
     if _open_record(db, data.employee_id):
         raise HTTPException(status.HTTP_409_CONFLICT, "El empleado ya tiene una entrada sin salida")
@@ -58,7 +60,7 @@ def check_in(
 
 @router.post("/check-out", response_model=AttendanceOut)
 def check_out(data: AttendanceIn, db: Session = Depends(get_db), _=Depends(require_level("operador"))):
-    """CU-08 (salida)."""
+    """CU-07 (salida)."""
     _active_employee(db, data.employee_id)
     row = _open_record(db, data.employee_id)
     if not row:
@@ -76,7 +78,7 @@ def list_attendance(
     db: Session = Depends(get_db),
     _=Depends(require_level("operador")),
 ):
-    """CU-09."""
+    """CU-08."""
     stmt = select(Attendance).options(joinedload(Attendance.employee)).order_by(Attendance.check_in.desc())
     if employee_id is not None:
         stmt = stmt.where(Attendance.employee_id == employee_id)
